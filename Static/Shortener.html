@@ -1,1 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>Linkify - URL Shortener</title>
 
+				<style>
+					* {
+					margin: 0;
+					padding: 0;
+					box-sizing: border-box;
+					font-family: Arial, sans-serif;
+					}
+
+					body {
+					min-height: 100vh;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					background: linear-gradient(135deg, #101027, #30205c);
+					color: white;
+					padding: 20px;
+					}
+
+					.container {
+					width: 100%;
+					max-width: 550px;
+					padding: 40px 30px;
+					background: rgba(255,255,255,0.08);
+					border: 1px solid rgba(255,255,255,0.15);
+					border-radius: 20px;
+					text-align: center;
+					box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+					}
+
+					.logo {
+					font-size: 35px;
+					margin-bottom: 12px;
+					}
+
+					h1 {
+					font-size: 32px;
+					margin-bottom: 12px;
+					}
+
+					.subtitle {
+					color: #c5c1dc;
+					margin-bottom: 30px;
+					line-height: 1.5;
+					}
+
+					input {
+					width: 100%;
+					padding: 16px;
+					border: 1px solid #777;
+					border-radius: 10px;
+					background: #ffffff;
+					color: #222;
+					font-size: 15px;
+					outline: none;
+					margin-bottom: 15px;
+					}
+
+					button {
+					width: 100%;
+					padding: 15px;
+					border: none;
+					border-radius: 10px;
+					background: linear-gradient(90deg, #8b5cf6, #6366f1);
+					color: white;
+					font-size: 16px;
+					font-weight: bold;
+					cursor: pointer;
+					}
+
+					button:hover {
+					opacity: 0.9;
+					}
+
+					#result {
+					display: none;
+					margin-top: 25px;
+					padding: 18px;
+					background: rgba(255,255,255,0.1);
+					border-radius: 12px;
+					text-align: left;
+					overflow-wrap: anywhere;
+					}
+
+					#shortUrl {
+					color: #c4b5fd;
+					margin: 12px 0;
+					}
+
+					#copyBtn {
+					margin-top: 10px;
+					background: #16a085;
+					}
+
+					#message {
+					margin-top: 15px;
+					color: #fca5a5;
+					font-size: 14px;
+					}
+
+					.footer {
+					margin-top: 30px;
+					color: #aaa4c5;
+					font-size: 12px;
+					}
+				</style>
+			</head>
+
+	<body>
+
+		<div class="container">
+
+			<div class="logo">🔗</div>
+
+			<h1>Linkify</h1>
+
+			<p class="subtitle">
+				Make your long URLs short, simple and easy to share.
+			</p>
+
+			<input
+				type="url"
+				id="longUrl"
+				placeholder="Paste your long URL here..."
+        >
+
+				<button onclick="shortenURL()">Shorten URL</button>
+
+				<div id="result">
+					<h3>Your Short URL</h3>
+					<p id="shortUrl"></p>
+					<button id="copyBtn" onclick="copyURL()">Copy Link</button>
+				</div>
+
+				<p id="message"></p>
+
+				<div class="footer">
+					Powered by Python Flask & SQLite
+				</div>
+
+			</div>
+
+		<script>
+			async function shortenURL() {
+
+			const longUrl = document.getElementById("longUrl").value.trim();
+			const message = document.getElementById("message");
+			const result = document.getElementById("result");
+
+			message.textContent = "";
+			result.style.display = "none";
+
+			if (!longUrl) {
+			message.textContent = "Please enter a URL first!";
+			return;
+			}
+
+			try {
+			const response = await fetch("/api/shorten", {
+			method: "POST",
+			headers: {
+			"Content-Type": "application/json"
+			},
+			body: JSON.stringify({ url: longUrl })
+			});
+
+			const data = await response.json();
+
+			if (!response.ok) {
+			message.textContent = data.error || "Something went wrong!";
+			return;
+			}
+
+			document.getElementById("shortUrl").textContent =
+			data.short_url;
+
+			result.style.display = "block";
+
+			} catch (error) {
+			message.textContent = "Unable to connect to the server!";
+			}
+			}
+
+			function copyURL() {
+
+			const url = document.getElementById("shortUrl").textContent;
+
+			navigator.clipboard.writeText(url)
+			.then(() => {
+			document.getElementById("message").textContent =
+			"Short URL copied successfully!";
+			})
+			.catch(() => {
+			document.getElementById("message").textContent =
+			"Copy failed. Please select and copy the link.";
+			});
+			}
+		</script>
+
+	</body>
+</html>
